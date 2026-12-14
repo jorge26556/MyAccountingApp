@@ -85,7 +85,7 @@ for (const [out, source] of Object.entries({
   'es/spa.traineddata.gz': '@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz',
 }))
   await copyFile('node_modules/' + source, dir + '/assets/ocr/' + out);
-await copyFile('public/icon-192.png', dir + '/icon-192.png');
+await copyFile('public/dyango-finance.svg', dir + '/dyango-finance.svg');
 await writeFile(dir + '/app-' + key + '.js', js);
 await writeFile(dir + '/app-' + key + '.css', css);
 await writeFile(
@@ -96,10 +96,10 @@ await writeFile(
   dir + '/index.html',
   `<!doctype html><html lang="es-CO" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>MyAccountingApp · ${persistent ? 'Finanzas privadas' : 'Prueba privada'}</title>
-<link rel="icon" href="./icon-192.png">
+<meta name="robots" content="noindex,nofollow"><title>DyangoFinance · ${persistent ? 'Finanzas privadas' : 'Prueba privada'}</title>
+<link rel="icon" href="./dyango-finance.svg">
 <style>${css}</style><link rel="stylesheet" href="./app-${key}.css" media="print" id="fallback">
-</head><body><div hidden id="sync-error" style="position:fixed;inset:0;z-index:99999;background:#fff;color:#142e35;padding:3rem" role="alert"><h2>Guardado sin confirmar</h2><p>El libro cambió en otra ventana o se perdió la conexión. Revisa los movimientos antes de repetir la operación.</p><a href="/">Cargar la última versión</a></div><div id="root"><main style="padding:2rem;font-family:system-ui"><h1>MyAccountingApp</h1>
+</head><body><div hidden id="sync-error" style="position:fixed;inset:0;z-index:99999;background:#fff;color:#142e35;padding:3rem" role="alert"><h2>Guardado sin confirmar</h2><p>El libro cambió en otra ventana o se perdió la conexión. Revisa los movimientos antes de repetir la operación.</p><a href="/">Cargar la última versión</a></div><div id="root"><main style="padding:2rem;font-family:system-ui"><h1>DyangoFinance</h1>
 <p>${persistent ? 'Abriendo tu libro privado…' : 'Abriendo la prueba con datos ficticios…'}</p><p>Si no se abre, vuelve a intentarlo en Safari con tu cuenta de ChatGPT.</p>
 <a href="./?retry=${key}">Volver a cargar</a></main></div>
 <script>${js.replace(/<\/script/gi, '<\\/script')}</script><script defer src="./start-${key}.js"></script></body></html>`,

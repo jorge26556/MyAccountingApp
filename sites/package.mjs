@@ -3,16 +3,18 @@ import { gzipSync } from 'node:zlib';
 const [folder, out] = process.argv.slice(2);
 const assets = {};
 for (const key of readdirSync(folder, { recursive: true })) {
-  if (!/\.(html|js|css|png|gz)$/.test(key)) continue;
+  if (!/\.(html|js|css|png|svg|gz)$/.test(key)) continue;
   const type = key.endsWith('.html')
     ? 'text/html; charset=utf-8'
     : key.endsWith('.js')
       ? 'application/javascript'
       : key.endsWith('.css')
         ? 'text/css'
-        : key.endsWith('.png')
-          ? 'image/png'
-          : 'application/octet-stream';
+        : key.endsWith('.svg')
+          ? 'image/svg+xml'
+          : key.endsWith('.png')
+            ? 'image/png'
+            : 'application/octet-stream';
   assets['/' + key] = [type, gzipSync(readFileSync(folder + '/' + key)).toString('base64')];
 }
 function serveAsset(path) {

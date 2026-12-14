@@ -2,7 +2,7 @@ import Plan from './components/Plan';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
-import { AlertCircle, Plus, TrendingDown, TrendingUp, Wallet, ChartNoAxesCombined } from 'lucide-react';
+import { AlertCircle, Plus, TrendingDown, TrendingUp, ChartNoAxesCombined } from 'lucide-react';
 
 import FiltersBar from './components/FiltersBar';
 import KpiCard from './components/KpiCard';
@@ -1351,7 +1351,7 @@ const App: React.FC = () => {
     <div className="dashboard-container">
       <header className="app-header">
         <div className="app-header__brand">
-          <h1 className="app-title"><Wallet size={22}/> MyAccountingApp</h1>
+          <h1 className="app-title"><img aria-hidden="true" src="/dyango-finance.svg" alt="" width="26" height="26"/> DyangoFinance</h1>
           {import.meta.env.MODE==='sites'&&<p className="sandbox-note">{import.meta.env.VITE_LEDGER?'Libro privado · Sites':'Prueba · Datos ficticios'}</p>}
         </div>
 
@@ -1564,7 +1564,7 @@ const App: React.FC = () => {
 
       <footer className="app-footer">
         {import.meta.env.MODE==='sites' && <p>{import.meta.env.VITE_LEDGER?'Copia independiente de Supabase. Los cambios se guardan en Sites.':'Demo sin conexión a tu cuenta. Al recargar se reinician los datos.'}</p>}
-        © {new Date().getFullYear()} Jorge Gaitán — MyContabilidadApp
+        © {new Date().getFullYear()} DyangoFinance · DyangoTech
       </footer>
     </div>
   );

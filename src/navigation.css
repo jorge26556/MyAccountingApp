@@ -28,7 +28,7 @@
   font-size: clamp(17px, 3vw, 24px);
   letter-spacing: -0.04em;
 }
-.app-title svg {
+.app-title img {
   color: var(--accent-primary);
 }
 .app-header .app-header__actions {
@@ -224,7 +224,7 @@
   }
 }
 @media (max-width: 365px) {
-  .app-title svg,
+  .app-title img,
   .quick-actions svg {
     display: none;
   }
