@@ -387,6 +387,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      generar_mes: {
+        Args: { dia: string; predeterminada: string | null };
+        Returns: Database['public']['Tables']['transactions']['Row'][];
+      };
       copia_financiera: { Args: { archivo?: Json }; Returns: Json };
       historial_reciente: { Args: Record<PropertyKey, never>; Returns: Json };
       delete_own_account: { Args: Record<PropertyKey, never>; Returns: undefined };

@@ -1,7 +1,7 @@
 {
   "name": "my-accounting-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0-beta.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,8 @@
     "check": "npm run lint && npm run test && npm run build",
     "types:supabase": "supabase gen types typescript --project-id hfwvanvrbbreefhnwxzy > src/lib/database.types.ts",
     "test:db": "node scripts/integration.mjs",
-    "demo": "vite --mode demo --host 127.0.0.1 --port 5188 --strictPort"
+    "demo": "vite --mode demo --host 127.0.0.1 --port 5188 --strictPort",
+    "build:demo": "vite build --mode demo --outDir dist-ssr"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.98.0",

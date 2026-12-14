@@ -1,3 +1,4 @@
+import {Receipt,Converter} from './Tools';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -483,6 +484,8 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               autoFocus
               className="modal-importe"
             />
+            <Receipt apply={value=>set('importe',value)}/>
+            <Converter apply={value=>set('importe',value)}/>
             {/* Confirmacion visual de la cifra: evita el cero de mas al teclear. */}
             <span style={{ marginTop: '0.4rem', fontSize: '0.82rem', color: importeValido ? 'var(--text-secondary)' : 'var(--text-muted)' }}>
               {importeValido ? formatCurrency(importeNumerico) : 'Escribe un monto mayor que cero'}
@@ -545,7 +548,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               id="tx-descripcion"
               type="text"
               list="tx-descripciones"
-              placeholder={esCuotas ? 'Ej: Nevera' : 'Ej: Almuerzo, gasolina...'}
+              placeholder={esCuotas ? 'Ej: Nevera' : 'Ej: Almuerzo /comida #compartido'}
               value={formData.descripcion}
               onChange={event => alCambiarDescripcion(event.target.value)}
               style={inputStyle}

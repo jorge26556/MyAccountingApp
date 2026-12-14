@@ -1,3 +1,4 @@
+import Backup from '../Backup';
 import React, { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import type { Account, Transaction } from '../../types';
@@ -55,9 +56,10 @@ const DataSection: React.FC<DataSectionProps> = ({ transactions, accounts, onImp
 
   return (
     <div className="settings-sections">
+      <Backup />
       <section className="settings-block">
         <header className="settings-block__head">
-          <h3>Respaldo</h3>
+          <h3>Reporte CSV</h3>
           <p>Descarga todos tus movimientos en CSV. Ábrelo con Excel o Google Sheets.</p>
         </header>
 

@@ -1,3 +1,4 @@
+import Plan,{PlanLink} from './components/Plan';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
@@ -402,9 +403,9 @@ const App: React.FC = () => {
                 : `Se registraron ${generadas.length} movimientos recurrentes de este mes`
             );
           }
-        } catch (err) {
+        } catch {
           // Que falle la generacion no debe impedir ver las finanzas.
-          console.error('Error generando recurrentes:', err);
+          toast.error('Revisa los recurrentes antes de confiar en la proyección. Actualiza para reintentar.');
         }
       }
 
@@ -1378,7 +1379,9 @@ const App: React.FC = () => {
         </div>
       )}
 
+      <PlanLink count={agenda.urgentes.length} />
       <Routes>
+        <Route path="/plan" element={<Plan key={session.user.id} transactions={data} accounts={cuentas} debts={deudas} recurring={recurrentes} categories={categoryNames} goals={savingsGoals} onImport={handleImport} />} />
         <Route path="/" element={dashboard} />
         <Route
           path="/transacciones"

@@ -55,7 +55,7 @@ const mapTransaction = (row: Tables<'transactions'>): Transaction => {
   return construirTransaccion(row);
 };
 
-const construirTransaccion = (row: Tables<'transactions'>): Transaction => ({
+export const construirTransaccion = (row: Tables<'transactions'>): Transaction => ({
   id: row.id,
   user_id: row.user_id,
   fecha: parseLocalDate(row.fecha),

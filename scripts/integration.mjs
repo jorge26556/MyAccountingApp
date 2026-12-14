@@ -41,6 +41,18 @@ try {
   await assert.rejects(scalar(restore), /cambios posteriores/);
   assert.equal((await scalar('select historial_reciente()')).length, 4);
   await assert.rejects(exec('delete from historial_movimientos'), /permission denied/);
+  await exec(
+    "insert into recurring_transactions(user_id,tipo,categoria,importe,dia_del_mes) values(auth.uid(),'Gasto','Prueba',9,31)",
+  );
+  await assert.rejects(
+    scalar("select count(*) from generar_mes('2026-02-28','00000000-0000-4000-8000-000000000001')"),
+    /Enlace inválido/,
+  );
+  assert.equal(await scalar('select ultima_generacion from recurring_transactions'), null);
+  const generate = (date) => scalar(`select count(*)::int from generar_mes('${date}','${id}')`);
+  assert.equal(await generate('2026-02-27'), 0);
+  assert.equal(await generate('2026-02-28'), 1);
+  assert.equal(await generate('2026-02-28'), 0);
   await exec(`set test.uid='${bob}'`);
   assert.equal((await scalar('select historial_reciente()')).length, 0);
   assert.equal((await scalar('select copia_financiera()')).transactions.length, 0);

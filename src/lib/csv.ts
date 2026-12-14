@@ -164,7 +164,7 @@ export const parseCsv = (contenido: string, accounts: Account[] = []): CsvParseR
     }
 
     const fecha = parseLocalDate(fechaRaw);
-    if (Number.isNaN(fecha.getTime())) {
+    if (Number.isNaN(fecha.getTime()) || toDateString(fecha) !== fechaRaw) {
       errors.push(`Fila ${numeroFila}: fecha "${fechaRaw}" no es valida`);
       return;
     }
@@ -189,7 +189,7 @@ export const parseCsv = (contenido: string, accounts: Account[] = []): CsvParseR
       : importeRaw;
     const importe = Number(normalizado);
 
-    if (!Number.isFinite(importe) || importe < 0) {
+    if (!importeRaw || !Number.isFinite(importe) || importe < 0) {
       errors.push(`Fila ${numeroFila}: importe "${importeRaw}" no es un numero valido >= 0`);
       return;
     }
