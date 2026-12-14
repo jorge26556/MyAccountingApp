@@ -29,7 +29,7 @@ export default function AccountMenu({ email, onLogout, onExport, conDeudas, conL
   const [light, setLight] = useState(document.documentElement.dataset.theme === 'light');
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const demo = import.meta.env.MODE === 'sites';
+  const demo = import.meta.env.MODE === 'sites' && !import.meta.env.VITE_LEDGER;
   useEffect(() => {
     if (!open) return;
     function outside(e: Event) {

@@ -5,11 +5,13 @@ import { createHash } from 'node:crypto';
 
 // Standalone private preview, using the real app and an in-memory adapter.
 // Never read .env or register the production service worker.
+const persistent = process.argv.includes('--private');
 const result = await build({
   stdin: {
     resolveDir: process.cwd(),
     loader: 'tsx',
     contents: `
+ ${persistent ? "import {connect} from './sites/ledger.mjs';" : ''}
  import {createRoot} from 'react-dom/client';
  import {MemoryRouter} from 'react-router-dom';
  import './src/index.css';
@@ -23,18 +25,28 @@ const result = await build({
    document.documentElement.dataset.theme='light';
    try {document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'} catch {}
    const root=document.getElementById('root');
-   createRoot(root).render(<ErrorBoundary><ToastProvider><MemoryRouter><App/></MemoryRouter></ToastProvider></ErrorBoundary>);
+   const mount=()=>createRoot(root).render(<ErrorBoundary><ToastProvider><MemoryRouter><App/></MemoryRouter></ToastProvider></ErrorBoundary>);
    window.accountingMounted=true;
+   ${
+     persistent
+       ? `connect().then(mount).catch(e=>{
+      root.querySelector('p').textContent=e.message==='403'?'Abre el sitio con la cuenta propietaria de ChatGPT.':'No se pudo abrir el libro privado. Verifica tu conexión y vuelve a cargar.';
+   });`
+       : 'mount();'
+   }
  }
  `,
   },
   define: {
     indexedDB: 'undefined',
+    'import.meta.env.VITE_LEDGER': persistent ? 'true' : 'false',
     'process.env.NODE_ENV': '"production"',
     'import.meta.env.MODE': '"sites"',
     'import.meta.env.PROD': 'false',
   },
-  banner: { js: '(function(){const localStorage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};' },
+  banner: {
+    js: '(function(){const localStorage={getItem:()=>null,setItem:()=>{throw Error()},removeItem:()=>{}};',
+  },
   footer: { js: '})();' },
   bundle: true,
   minify: true,
@@ -48,7 +60,7 @@ const result = await build({
       name: 'offline',
       setup(builder) {
         builder.onResolve({ filter: /\/lib\/supabase$/ }, () => ({
-          path: resolve('scripts/sites-data.mjs'),
+          path: resolve(persistent ? 'sites/ledger.mjs' : 'scripts/sites-data.mjs'),
         }));
         builder.onLoad({ filter: /lib\/supabase\.ts$/ }, () => {
           throw Error('Real client forbidden in sandbox');
@@ -84,11 +96,11 @@ await writeFile(
   dir + '/index.html',
   `<!doctype html><html lang="es-CO" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>MyAccountingApp · Prueba privada</title>
+<meta name="robots" content="noindex,nofollow"><title>MyAccountingApp · ${persistent ? 'Finanzas privadas' : 'Prueba privada'}</title>
 <link rel="icon" href="./icon-192.png">
 <style>${css}</style><link rel="stylesheet" href="./app-${key}.css" media="print" id="fallback">
-</head><body><div id="root"><main style="padding:2rem;font-family:system-ui"><h1>MyAccountingApp</h1>
-<p>Abriendo la prueba con datos ficticios…</p><p>Si no se abre, vuelve a intentarlo en Safari con tu cuenta de ChatGPT.</p>
+</head><body><div hidden id="sync-error" style="position:fixed;inset:0;z-index:99999;background:#fff;color:#142e35;padding:3rem" role="alert"><h2>Guardado sin confirmar</h2><p>El libro cambió en otra ventana o se perdió la conexión. Revisa los movimientos antes de repetir la operación.</p><a href="/">Cargar la última versión</a></div><div id="root"><main style="padding:2rem;font-family:system-ui"><h1>MyAccountingApp</h1>
+<p>${persistent ? 'Abriendo tu libro privado…' : 'Abriendo la prueba con datos ficticios…'}</p><p>Si no se abre, vuelve a intentarlo en Safari con tu cuenta de ChatGPT.</p>
 <a href="./?retry=${key}">Volver a cargar</a></main></div>
 <script>${js.replace(/<\/script/gi, '<\\/script')}</script><script defer src="./start-${key}.js"></script></body></html>`,
 );

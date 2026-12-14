@@ -484,6 +484,7 @@ const App: React.FC = () => {
   }, [toast, userId, aplicarListas]);
 
   const refrescarDatos = useCallback(() => {
+    if (import.meta.env.VITE_LEDGER) return window.location.reload();
     void loadAppData(true);
   }, [loadAppData]);
 
@@ -1351,7 +1352,7 @@ const App: React.FC = () => {
       <header className="app-header">
         <div className="app-header__brand">
           <h1 className="app-title"><Wallet size={22}/> MyAccountingApp</h1>
-          {import.meta.env.MODE==='sites'&&<p className="sandbox-note">Prueba · Datos ficticios</p>}
+          {import.meta.env.MODE==='sites'&&<p className="sandbox-note">{import.meta.env.VITE_LEDGER?'Libro privado · Sites':'Prueba · Datos ficticios'}</p>}
         </div>
 
         <div className="app-header__actions">
@@ -1562,7 +1563,7 @@ const App: React.FC = () => {
       )}
 
       <footer className="app-footer">
-        {import.meta.env.MODE==='sites' && <p>Demo sin conexión a tu cuenta. Al recargar se reinician los datos.</p>}
+        {import.meta.env.MODE==='sites' && <p>{import.meta.env.VITE_LEDGER?'Copia independiente de Supabase. Los cambios se guardan en Sites.':'Demo sin conexión a tu cuenta. Al recargar se reinician los datos.'}</p>}
         © {new Date().getFullYear()} Jorge Gaitán — MyContabilidadApp
       </footer>
     </div>

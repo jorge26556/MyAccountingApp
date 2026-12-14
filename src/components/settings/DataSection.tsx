@@ -56,7 +56,7 @@ const DataSection: React.FC<DataSectionProps> = ({ transactions, accounts, onImp
 
   return (
     <div className="settings-sections">
-      {import.meta.env.MODE!=='sites'?<Backup />:<p>Usa únicamente datos ficticios. Las copias y la restauración requieren la aplicación conectada.</p>}
+      {import.meta.env.MODE!=='sites'?<Backup />:<p>{import.meta.env.VITE_LEDGER?'Copia privada en Sites. El CSV contiene información financiera. Guárdalo en un lugar seguro.':'Usa únicamente datos ficticios. Las copias y la restauración requieren la aplicación conectada.'}</p>}
       <section className="settings-block">
         <header className="settings-block__head">
           <h3>Reporte CSV</h3>
