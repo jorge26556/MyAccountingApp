@@ -6,6 +6,7 @@ import './index.css';
 import './mobile.css';
 import './settings.css';
 import App from './App.tsx';
+import './navigation.css';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
 import { ToastProvider } from './components/Toast.tsx';
 

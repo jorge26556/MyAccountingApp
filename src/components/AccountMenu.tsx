@@ -1,99 +1,129 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Download, LogOut, Menu, Settings, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  Download,
+  LogOut,
+  Menu,
+  Settings,
+  X,
+  Home,
+  List,
+  ShoppingCart,
+  HandCoins,
+  ChartNoAxesCombined,
+  Moon,
+  Sun,
+  RotateCcw,
+  ChevronRight,
+} from 'lucide-react';
 
-interface AccountMenuProps {
+interface Props {
   email: string;
   onLogout: () => void;
   onExport: () => void;
+  conDeudas: boolean;
+  conLista: boolean;
 }
-
-/**
- * Antes el correo completo y el boton de cerrar sesion vivian fijos en el
- * encabezado, ocupando espacio permanente en el celular para dos cosas que se
- * usan casi nunca. Ahora van aqui, detras de un boton en la esquina superior
- * derecha: es la zona mas incomoda para el pulgar, que es exactamente donde
- * deben estar las acciones poco frecuentes.
- */
-const AccountMenu: React.FC<AccountMenuProps> = ({ email, onLogout, onExport }) => {
+export default function AccountMenu({ email, onLogout, onExport, conDeudas, conLista }: Props) {
   const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-
+  const [light, setLight] = useState(document.documentElement.dataset.theme === 'light');
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const demo = import.meta.env.MODE === 'sites';
   useEffect(() => {
     if (!open) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-
-    document.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
+    function outside(e: Event) {
+      if (!container.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
     };
   }, [open]);
-
-  const iniciales = email.slice(0, 2).toUpperCase();
-
-  const go = (accion: () => void) => {
-    setOpen(false);
-    accion();
-  };
-
+  const links = [
+    { path: '/', label: 'Inicio', icon: Home },
+    { path: '/transacciones', label: 'Movimientos', icon: List },
+    { path: '/plan', label: 'Plan financiero', icon: ChartNoAxesCombined },
+    ...(conLista ? [{ path: '/lista', label: 'Listas de compras', icon: ShoppingCart }] : []),
+    ...(conDeudas ? [{ path: '/deudas', label: 'Deudas y préstamos', icon: HandCoins }] : []),
+    { path: '/configuracion', label: 'Configuración', icon: Settings },
+  ];
+  function theme() {
+    const value = light ? 'dark' : 'light';
+    document.documentElement.dataset.theme = value;
+    setLight(!light);
+    try {
+      localStorage.setItem('theme', value);
+    } catch {
+      /* El tema sigue disponible en memoria. */
+    }
+  }
   return (
-    <div className="account-menu" ref={containerRef}>
+    <div className="account-menu" ref={container}>
       <button
         type="button"
+        ref={trigger}
         className="account-menu__trigger"
-        onClick={() => setOpen(value => !value)}
+        onClick={() => setOpen(!open)}
         aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={open ? 'Cerrar menú de cuenta' : 'Abrir menú de cuenta'}
+        aria-controls={open ? 'sections' : undefined}
       >
-        {open ? <X size={18} /> : <Menu size={18} />}
-        <span className="account-menu__avatar" aria-hidden="true">{iniciales}</span>
+        {open ? <X size={20} /> : <Menu size={20} />} Menú
       </button>
-
       {open && (
-        <div className="account-menu__panel" role="menu">
-          <div className="account-menu__identity">
-            <span className="account-menu__avatar account-menu__avatar--lg" aria-hidden="true">
-              {iniciales}
-            </span>
-            <div className="account-menu__identity-text">
-              <strong>Tu cuenta</strong>
-              <span title={email}>{email}</span>
-            </div>
-          </div>
-
-          <button type="button" role="menuitem" onClick={() => go(() => navigate('/configuracion'))}>
-            <Settings size={16} />
-            Configuración
+        <nav className="account-menu__panel" id="sections" aria-label="Todas las secciones">
+          <strong className="menu-label">{demo ? 'Modo de prueba' : email}</strong>
+          {links.map(({ path, label, icon: Icon }) => (
+            <NavLink
+              key={path}
+              to={path}
+              end={path === '/'}
+              onClick={() => {
+                setOpen(false);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <Icon size={18} />
+              {label}
+              <ChevronRight size={15} />
+            </NavLink>
+          ))}
+          <hr />
+          <button type="button" onClick={theme}>
+            {light ? <Moon size={18} /> : <Sun size={18} />}Cambiar a tema {light ? 'oscuro' : 'claro'}
           </button>
-
-          <button type="button" role="menuitem" onClick={() => go(onExport)}>
-            <Download size={16} />
-            Exportar respaldo
-          </button>
-
           <button
             type="button"
-            role="menuitem"
-            className="account-menu__danger"
-            onClick={() => go(onLogout)}
+            onClick={() => {
+              setOpen(false);
+              onExport();
+            }}
           >
-            <LogOut size={16} />
-            Cerrar sesión
+            <Download size={18} />
+            Exportar movimientos
           </button>
-        </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onLogout();
+            }}
+          >
+            {demo ? <RotateCcw size={18} /> : <LogOut size={18} />}
+            {demo ? 'Reiniciar prueba' : 'Cerrar sesión'}
+          </button>
+        </nav>
       )}
     </div>
   );
-};
-
-export default AccountMenu;
+}

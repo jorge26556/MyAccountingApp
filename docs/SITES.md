@@ -12,3 +12,13 @@
 | Costes | El prototipo no integra API comercial de OCR, IA, tasas ni agregadores bancarios. | Comprobar cuotas de alojamiento, almacenamiento y transferencia antes de cualquier migración. |
 
 La prueba confirma alojamiento de la demo. No acredita el funcionamiento de Supabase desde el dominio de Sites. [Información de OpenAI sobre inicio de sesión](https://help.openai.com/en/articles/20001410-sign-in-with-chatgpt).
+
+## Segunda publicación de prueba
+
+Esta versión sustituye el arranque limitado a Plan por la interfaz completa de App.tsx con navegación en memoria. La primera publicación sigue siendo reproducible con build:demo. Para esta revisión ejecutar `npm ci` y `npm run build:sites`. El comando imprime la carpeta estática que se debe publicar. Incluye un arranque sin módulos externos y una segunda ruta de carga con recursos locales para políticas que bloquean scripts en línea.
+
+El menú abre Inicio, Movimientos, Plan financiero, Listas de compras, Deudas y préstamos y Configuración. En móvil los accesos para crear un movimiento o abrir el plan se encuentran bajo el saldo. La opción Reiniciar prueba descarta los cambios.
+
+El adaptador scripts/sites-data.mjs sustituye el cliente de Supabase solo durante esta compilación. No autentica usuarios, no implementa permisos o restricciones SQL y no sincroniza información. Los adjuntos privados, perfil real y restauración de copias solo están disponibles en la aplicación conectada. El acceso de Sites se mantiene privado. Utilizar datos ficticios y descargas de prueba. La compilación normal sigue usando Supabase.
+
+En la vista previa se comprobó el menú en pantalla estrecha y se registró un gasto de 12 000 COP. El saldo disminuyó de 5 893 000 a 5 881 000. No se probó una sesión autenticada en un iPhone físico.

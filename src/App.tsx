@@ -1,8 +1,8 @@
-import Plan,{PlanLink} from './components/Plan';
+import Plan from './components/Plan';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
-import { AlertCircle, Plus, TrendingDown, TrendingUp } from 'lucide-react';
+import { AlertCircle, Plus, TrendingDown, TrendingUp, Wallet, ChartNoAxesCombined } from 'lucide-react';
 
 import FiltersBar from './components/FiltersBar';
 import KpiCard from './components/KpiCard';
@@ -52,7 +52,7 @@ import { fetchAccess, fetchUsuarios, olvidarAccesos, setAprobado } from './servi
 import type { Acceso, UsuarioAdmin } from './services/access';
 import PendingApproval from './components/PendingApproval';
 import { downloadCsv } from './lib/csv';
-import { toDateString, today } from './lib/dates';
+import { toDateString, today, toMonthKey } from './lib/dates';
 import {
   contarPendientesDeSincronizar,
   createCategory,
@@ -592,6 +592,11 @@ const App: React.FC = () => {
    * "Cuanta plata tengo" y "que tengo que pagar" son preguntas sobre el
    * presente; filtrarlas por "mes pasado" no significaria nada.
    */
+  const currentMonth = toMonthKey(today());
+  const monthTotals = useMemo(
+    () => computeKpis(data.filter(tx => toMonthKey(tx.fecha) === currentMonth), [], []),
+    [data, currentMonth]
+  );
   const saldos = useMemo(() => saldosPorCuenta(cuentas, data), [cuentas, data]);
   const total = useMemo(() => saldoTotal(saldos), [saldos]);
   const sinCuenta = useMemo(() => movimientosSinCuenta(data), [data]);
@@ -1249,12 +1254,17 @@ const App: React.FC = () => {
    */
   const dashboard = (
     <>
-      {botonActualizar}
+      <div className="overview-heading"><h2>Resumen del mes</h2>{botonActualizar}</div>
+      <div className="overview-balances">
+      {hayCuentas && <SaldoHero ingresos={monthTotals.totalIngresos} gastos={monthTotals.totalGastos} saldos={saldos} total={total} sinCuenta={sinCuenta} />}
 
-      {hayCuentas && <SaldoHero saldos={saldos} total={total} sinCuenta={sinCuenta} />}
-
+      <div className="quick-actions">
+        <button type="button" onClick={openCreate} className="primary-action"><Plus size={18}/>Nuevo movimiento</button>
+        <Link to="/plan"><ChartNoAxesCombined size={19}/>Plan financiero</Link>
+      </div>
       <MesEnCurso disponible={disponible} proyeccion={proyeccion} />
 
+      </div>
       <AgendaPanel
         agenda={agenda}
         onMarcarPagado={handleMarcarPagado}
@@ -1340,8 +1350,8 @@ const App: React.FC = () => {
     <div className="dashboard-container">
       <header className="app-header">
         <div className="app-header__brand">
-          <h1 className="app-title">MyContabilidadApp</h1>
-          <p className="app-subtitle">Control de ingresos, gastos y métricas</p>
+          <h1 className="app-title"><Wallet size={22}/> MyAccountingApp</h1>
+          {import.meta.env.MODE==='sites'&&<p className="sandbox-note">Prueba · Datos ficticios</p>}
         </div>
 
         <div className="app-header__actions">
@@ -1352,7 +1362,7 @@ const App: React.FC = () => {
             Nuevo movimiento
           </button>
 
-          <AccountMenu
+          <AccountMenu conLista={hayListas} conDeudas={hayDeudas}
             email={session.user.email ?? ''}
             onLogout={handleLogout}
             onExport={handleExport}
@@ -1379,7 +1389,7 @@ const App: React.FC = () => {
         </div>
       )}
 
-      <PlanLink count={agenda.urgentes.length} />
+
       <Routes>
         <Route path="/plan" element={<Plan key={session.user.id} transactions={data} accounts={cuentas} debts={deudas} recurring={recurrentes} categories={categoryNames} goals={savingsGoals} onImport={handleImport} />} />
         <Route path="/" element={dashboard} />
@@ -1552,6 +1562,7 @@ const App: React.FC = () => {
       )}
 
       <footer className="app-footer">
+        {import.meta.env.MODE==='sites' && <p>Demo sin conexión a tu cuenta. Al recargar se reinician los datos.</p>}
         © {new Date().getFullYear()} Jorge Gaitán — MyContabilidadApp
       </footer>
     </div>

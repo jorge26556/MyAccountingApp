@@ -75,7 +75,7 @@ type SectionId =
 
 type Seccion = { id: SectionId; label: string; hint: string; icon: React.ElementType };
 
-const SECCIONES_BASE: Seccion[] = [
+const ALL_SECTIONS: Seccion[] = [
   { id: 'cuentas', label: 'Cuentas', hint: 'Dónde está tu plata y cuánto hay', icon: Wallet },
   { id: 'categorias', label: 'Categorías', hint: 'Cómo clasificas tus movimientos', icon: FolderCog },
   { id: 'presupuestos', label: 'Presupuestos', hint: 'Topes mensuales por categoría', icon: PiggyBank },
@@ -94,6 +94,9 @@ const SECCIONES_BASE: Seccion[] = [
  * celular una lista en la que entras y vuelves, que es el patron que la gente
  * ya conoce de los ajustes del telefono.
  */
+const SECCIONES_BASE = import.meta.env.MODE==='sites'
+  ? ALL_SECTIONS.filter(s=>s.id!=='cuenta')
+  : ALL_SECTIONS;
 const SettingsPanel: React.FC<SettingsPanelProps> = props => {
   const isMobile = useIsMobile();
   const [active, setActive] = useState<SectionId | null>(null);

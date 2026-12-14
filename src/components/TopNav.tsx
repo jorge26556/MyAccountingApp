@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { HandCoins, Home, List, Plus, Settings, ShoppingCart } from 'lucide-react';
+import { ChartNoAxesCombined, HandCoins, Home, List, Plus, Settings, ShoppingCart } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useIsMobile } from '../lib/useMediaQuery';
 
@@ -24,7 +24,7 @@ interface Pestana {
 const INICIO: Pestana = { to: '/', label: 'Inicio', corto: 'Inicio', icon: Home, end: true };
 const MOVIMIENTOS: Pestana = {
   to: '/transacciones',
-  label: 'Transacciones',
+  label: 'Movimientos',
   corto: 'Movimientos',
   icon: List,
   end: false,
@@ -56,8 +56,8 @@ const AJUSTES: Pestana = {
 const TopNav: React.FC<NavProps> = ({ onAdd, conDeudas, conLista }) => {
   const isMobile = useIsMobile();
 
-  const opcionales = [conLista && LISTA, conDeudas && DEUDAS].filter(
-    (pestana): pestana is Pestana => Boolean(pestana)
+  const opcionales = [conLista && LISTA, conDeudas && DEUDAS].filter((pestana): pestana is Pestana =>
+    Boolean(pestana),
   );
 
   if (isMobile) {
@@ -69,6 +69,7 @@ const TopNav: React.FC<NavProps> = ({ onAdd, conDeudas, conLista }) => {
           key={pestana.to}
           to={pestana.to}
           end={pestana.end}
+          onClick={() => window.scrollTo(0, 0)}
           className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}
         >
           <Icon size={20} />
@@ -85,7 +86,12 @@ const TopNav: React.FC<NavProps> = ({ onAdd, conDeudas, conLista }) => {
         {enlace(INICIO)}
         {enlace(MOVIMIENTOS)}
 
-        <button type="button" className="bottom-nav__fab" onClick={onAdd} aria-label="Añadir transacción">
+        <button
+          type="button"
+          className="bottom-nav__fab"
+          onClick={onAdd}
+          aria-label="Añadir transacción"
+        >
           <Plus size={24} />
         </button>
 
@@ -97,13 +103,20 @@ const TopNav: React.FC<NavProps> = ({ onAdd, conDeudas, conLista }) => {
   return (
     <nav className="top-nav" aria-label="Navegación principal">
       <div className="top-nav__inner">
-        {[INICIO, MOVIMIENTOS, ...opcionales, AJUSTES].map(item => {
+        {[
+          INICIO,
+          MOVIMIENTOS,
+          { to: '/plan', label: 'Plan financiero', icon: ChartNoAxesCombined, end: false },
+          ...opcionales,
+          AJUSTES,
+        ].map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
+              onClick={() => window.scrollTo(0, 0)}
               className={({ isActive }) => `top-nav__item ${isActive ? 'is-active' : ''}`}
             >
               <Icon size={16} />
