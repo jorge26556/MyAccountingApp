@@ -1,3 +1,4 @@
+import { fechaDelRecurrente } from '../lib/agenda';
 import { supabase } from '../lib/supabase';
 import { parseLocalDate, startOfMonth, toDateString, today } from '../lib/dates';
 import type { Transaction } from '../types';
@@ -282,7 +283,7 @@ export const generarRecurrentesPendientes = async (
   const pendientes = recurrentes.filter(
     item =>
       item.activo &&
-      item.dia_del_mes <= hoy.getDate() &&
+      fechaDelRecurrente(item.dia_del_mes, hoy) <= hoy &&
       (item.ultima_generacion === null || item.ultima_generacion < inicioMes)
   );
 
@@ -300,9 +301,7 @@ export const generarRecurrentesPendientes = async (
     if (claimError || !reclamada || reclamada.length === 0) continue;
 
     // El dia puede no existir en este mes (31 en febrero): se ajusta al ultimo.
-    const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
-    const dia = Math.min(plantilla.dia_del_mes, ultimoDia);
-    const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), dia);
+    const fecha = fechaDelRecurrente(plantilla.dia_del_mes, hoy);
 
     const { data, error } = await supabase
       .from('transactions')

@@ -30,8 +30,10 @@ const COLUMNS = [
 export const BOM = '\uFEFF';
 
 /** Envuelve en comillas solo si hace falta, y escapa las comillas internas. */
-const escapeCell = (value: string): string =>
-  /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+export const escapeCell = (raw: string): string => {
+  const value = /^\s*[=+@-]|^[\t\r\n]/.test(raw) ? "'" + raw : raw;
+  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+};
 
 export const toCsv = (transactions: Transaction[], accounts: Account[] = []): string => {
   const header = COLUMNS.join(',');
