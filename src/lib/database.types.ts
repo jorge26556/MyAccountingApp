@@ -387,6 +387,8 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      copia_financiera: { Args: { archivo?: Json }; Returns: Json };
+      historial_reciente: { Args: Record<PropertyKey, never>; Returns: Json };
       delete_own_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       es_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       esta_aprobado: { Args: Record<PropertyKey, never>; Returns: boolean };
