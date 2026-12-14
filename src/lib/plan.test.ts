@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { plan, insights, reconcile, receiptTotal, type Ledger } from './plan';
+import { cardCycle, taggedExpenses, plan, insights, reconcile, receiptTotal, type Ledger } from './plan';
 import { escapeCell } from './csv';
 import { fechaDelRecurrente, construirAgenda } from './agenda';
 import { parseLocalDate } from './dates';
@@ -76,4 +76,22 @@ it.each(['=2+3', ' @SUM(A1)', '+1', '-12'])('protege %s', (s) => expect(escapeCe
 it('lee el total, no el subtotal', () => {
   expect(receiptTotal('SUBTOTAL 500')).toBeNull();
   expect(receiptTotal('TOTAL $ 1.230,50')).toBe(1230.5);
+});
+it('ubica corte y pago en meses de distinta duración', () => {
+  const cycle = cardCycle(base.accounts[0], -300, [{ ...tx, estado_pago: 'Pendiente' }], 31, 5, now);
+  expect(cycle.end).toEqual(now);
+  expect(cycle.dueDate).toEqual(parseLocalDate('2026-03-05'));
+  expect(cycle.pending).toBe(100.5);
+  expect(cycle.owed).toBe(300);
+});
+it('evita sumar dos veces una misma etiqueta', () => {
+  const groups = taggedExpenses(
+    [
+      { ...tx, descripcion: '#casa #Casa /taxi' },
+      { ...tx, descripcion: '#casa', debt_id: 'd' },
+    ],
+    now,
+  );
+  expect(groups.get('#casa')).toBe(100.5);
+  expect(groups.get('/taxi')).toBe(100.5);
 });

@@ -1,5 +1,7 @@
 # MyContabilidadApp
 
+[Beta 2.0 · Auditoría, inventario, guía y roadmap](docs/V2.md) · [Pruebas](docs/PRUEBAS.md) · [Compatibilidad con Sites](docs/SITES.md)
+
 Aplicación personal de finanzas: registro de ingresos y gastos, categorías,
 metas de ahorro y un dashboard con KPIs y gráficas.
 

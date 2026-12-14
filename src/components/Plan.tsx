@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Download, Sun, Moon, ChartNoAxesCombined } from 'lucide-react';
-import { type Ledger, type Entry, plan, insights } from '../lib/plan';
-import { today, toDateString, toMonthKey, addMonths } from '../lib/dates';
+import { type Ledger, type Entry, plan, insights, cardCycle, taggedExpenses } from '../lib/plan';
+import { today, toDateString } from '../lib/dates';
 import { formatCurrency as money } from '../lib/format';
-import { esNeutro } from '../lib/accounts';
+
 import { Bank, Converter, Receipt } from './Tools';
 import type { SavingsGoal, Account, Transaction } from '../types';
-import { fechaDelRecurrente } from '../lib/agenda';
+
 import './plan.css';
 
 export function PlanLink({ count, demo }: { count: number; demo?: boolean }) {
@@ -53,23 +53,7 @@ function Card({
   const [limit, setLimit] = useState(''),
     [cut, setCut] = useState('15'),
     [due, setDue] = useState('5');
-  const now = today();
-  const next = fechaDelRecurrente(+cut, now) < now ? addMonths(now, 1) : now;
-  const end = fechaDelRecurrente(+cut, next);
-  const dueDate =
-    fechaDelRecurrente(+due, next) > end
-      ? fechaDelRecurrente(+due, next)
-      : fechaDelRecurrente(+due, addMonths(next, 1));
-  const owed = Math.max(0, -balance);
-  const pending = transactions
-    .filter(
-      (t) =>
-        t.account_id === account.id &&
-        t.estado_pago === 'Pendiente' &&
-        t.tipo === 'Gasto' &&
-        t.fecha <= end,
-    )
-    .reduce((s, t) => s + Math.abs(t.importe), 0);
+  const { end, dueDate, owed, pending } = cardCycle(account, balance, transactions, +cut, +due, today());
   return (
     <article className="tool">
       <h3>{account.nombre}</h3>
@@ -154,24 +138,7 @@ export default function Plan({
   const { opening, net, low, lowDate, months, balances, agenda } = model;
   const expenses = useMemo(() => insights(transactions, now), [transactions, now]);
   const max = Math.max(1, ...months.map((m) => Math.abs(m.closing)));
-  const groups = new Map<string, number>();
-  for (const t of transactions) {
-    if (
-      esNeutro(t) ||
-      t.tipo !== 'Gasto' ||
-      t.estado_pago !== 'Pagado' ||
-      toMonthKey(t.fecha) !== toMonthKey(now) ||
-      t.fecha > now
-    )
-      continue;
-    const tags = new Set(
-      t.descripcion
-        .toLowerCase()
-        .match(/(?:^|\s)[#/]([\p{L}\d_-]+)/gu)
-        ?.map((x) => x.trim()),
-    );
-    for (const tag of tags) groups.set(tag, (groups.get(tag) ?? 0) + Math.abs(t.importe));
-  }
+  const groups = useMemo(() => taggedExpenses(transactions, now), [transactions, now]);
   const shared = groups.get('#compartido') ?? 0;
   function exportReport() {
     const csv = [

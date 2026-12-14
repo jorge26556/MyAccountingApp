@@ -158,3 +158,50 @@ export function receiptTotal(text: string) {
   const amount = Number(raw.replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.'));
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
+export function cardCycle(
+  account: Account,
+  balance: number,
+  transactions: Transaction[],
+  cut: number,
+  due: number,
+  now: Date,
+) {
+  const next = fechaDelRecurrente(+cut, now) < now ? addMonths(now, 1) : now;
+  const end = fechaDelRecurrente(+cut, next);
+  const dueDate =
+    fechaDelRecurrente(+due, next) > end
+      ? fechaDelRecurrente(+due, next)
+      : fechaDelRecurrente(+due, addMonths(next, 1));
+  const owed = Math.max(0, -balance);
+  const pending = transactions
+    .filter(
+      (t) =>
+        t.account_id === account.id &&
+        t.estado_pago === 'Pendiente' &&
+        t.tipo === 'Gasto' &&
+        t.fecha <= end,
+    )
+    .reduce((s, t) => s + Math.abs(t.importe), 0);
+  return { end, dueDate, owed, pending };
+}
+export function taggedExpenses(transactions: Transaction[], now: Date) {
+  const groups = new Map<string, number>();
+  for (const t of transactions) {
+    if (
+      esNeutro(t) ||
+      t.tipo !== 'Gasto' ||
+      t.estado_pago !== 'Pagado' ||
+      toMonthKey(t.fecha) !== toMonthKey(now) ||
+      t.fecha > now
+    )
+      continue;
+    const tags = new Set(
+      t.descripcion
+        .toLowerCase()
+        .match(/(?:^|\s)[#/]([\p{L}\d_-]+)/gu)
+        ?.map((x) => x.trim()),
+    );
+    for (const tag of tags) groups.set(tag, (groups.get(tag) ?? 0) + Math.abs(t.importe));
+  }
+  return groups;
+}

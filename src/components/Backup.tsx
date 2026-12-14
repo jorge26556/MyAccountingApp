@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { downloadData, restoreMissing, recentChanges, type Change } from '../services/recovery';
 import type { Json } from '../lib/database.types';
 import { today, toDateString } from '../lib/dates';
 
-type Change = { evento: number; accion: string; movimiento: string; instante: string };
 export default function Backup() {
   const [status, msg] = useState(''),
     [busy, wait] = useState(false),
@@ -20,8 +19,7 @@ export default function Backup() {
     }
   }
   async function backup() {
-    const { data, error } = await supabase.rpc('copia_financiera', {});
-    if (error || !data) throw Error();
+    const data = await downloadData();
     const link = document.createElement('a');
     link.download = 'finanzas-' + toDateString(today()) + '.json';
     link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -39,18 +37,12 @@ export default function Backup() {
       )
     )
       return;
-    const { data, error } = await supabase.rpc('copia_financiera', { archivo });
-    if (error) throw Error();
-    msg(
-      'Registros repuestos: ' +
-        (data as { insertadas: number }).insertadas +
-        '. Actualiza la página para verlos.',
-    );
+    const count = await restoreMissing(archivo);
+    msg('Registros repuestos: ' + count + '. Actualiza la página para verlos.');
   }
   async function changes() {
-    const { data, error } = await supabase.rpc('historial_reciente', {});
-    if (error || !Array.isArray(data)) throw Error();
-    setHistory(data as Change[]);
+    const data = await recentChanges();
+    setHistory(data);
     if (!data.length) msg('Sin cambios registrados.');
   }
   return (

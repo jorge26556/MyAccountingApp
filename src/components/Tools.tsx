@@ -1,6 +1,7 @@
+import { readTotal } from '../services/ocr';
 import { useState } from 'react';
 import { formatCurrency as money } from '../lib/format';
-import { reconcile, receiptTotal, type Entry } from '../lib/plan';
+import { reconcile, type Entry } from '../lib/plan';
 import { toDateString } from '../lib/dates';
 import type { Account, Transaction } from '../types';
 
@@ -15,22 +16,9 @@ export function Receipt({ apply }: { apply: (amount: string) => void }) {
     wait(true);
     msg('Leyendo en este dispositivo…');
     try {
-      const { createWorker } = await import('tesseract.js');
-      const base = location.origin + '/assets/ocr/';
-      const worker = await createWorker('spa', 1, {
-        workerPath: base + 'worker.min.js',
-        corePath: base + 'tesseract-core-lstm.wasm.js',
-        langPath: base + 'es',
-        workerBlobURL: false,
-        errorHandler: () => msg('No se pudo leer el recibo.'),
-      });
-      try {
-        const amount = receiptTotal((await worker.recognize(file)).data.text);
-        suggest(amount);
-        msg(amount ? 'Verifica el valor antes de usarlo.' : 'No se identificó el total.');
-      } finally {
-        await worker.terminate();
-      }
+      const amount = await readTotal(file);
+      suggest(amount);
+      msg(amount ? 'Verifica el valor antes de usarlo.' : 'No se identificó el total.');
     } catch {
       msg('Lectura no disponible. Introduce el valor manualmente.');
     } finally {
