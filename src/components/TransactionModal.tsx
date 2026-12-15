@@ -484,8 +484,6 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               autoFocus
               className="modal-importe"
             />
-            <Receipt apply={value=>set('importe',value)}/>
-            <Converter apply={value=>set('importe',value)}/>
             {/* Confirmacion visual de la cifra: evita el cero de mas al teclear. */}
             <span style={{ marginTop: '0.4rem', fontSize: '0.82rem', color: importeValido ? 'var(--text-secondary)' : 'var(--text-muted)' }}>
               {importeValido ? formatCurrency(importeNumerico) : 'Escribe un monto mayor que cero'}
@@ -727,6 +725,9 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               El número de cuotas debe estar entre {MIN_CUOTAS} y {MAX_CUOTAS}.
             </p>
           )}
+
+          <Receipt apply={value => set('importe', value)} />
+          <Converter apply={value => set('importe', value)} />
 
           <div style={{ height: '1px', backgroundColor: 'var(--border-color)' }} />
 
