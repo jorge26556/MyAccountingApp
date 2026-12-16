@@ -74,7 +74,7 @@ const agrupar = (diasRestantes: number): GrupoAgenda => {
  * El dia 31 en un mes de 30 se ajusta al ultimo, igual que hace la generacion
  * real; si no, la agenda anunciaria una fecha que nunca va a existir.
  */
-const fechaDelRecurrente = (dia: number, referencia: Date): Date => {
+export const fechaDelRecurrente = (dia: number, referencia: Date): Date => {
   const ultimoDia = endOfMonth(referencia).getDate();
   return new Date(referencia.getFullYear(), referencia.getMonth(), Math.min(dia, ultimoDia));
 };
@@ -113,7 +113,7 @@ export const construirAgenda = (
     .filter(
       plantilla =>
         plantilla.activo &&
-        plantilla.dia_del_mes > hoy.getDate() &&
+        fechaDelRecurrente(plantilla.dia_del_mes, hoy) > hoy &&
         (plantilla.ultima_generacion === null || plantilla.ultima_generacion < inicioMes)
     )
     .forEach(plantilla => {

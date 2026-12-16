@@ -1,3 +1,5 @@
+import { construirTransaccion } from './api';
+import { fechaDelRecurrente } from '../lib/agenda';
 import { supabase } from '../lib/supabase';
 import { parseLocalDate, startOfMonth, toDateString, today } from '../lib/dates';
 import type { Transaction } from '../types';
@@ -282,9 +284,19 @@ export const generarRecurrentesPendientes = async (
   const pendientes = recurrentes.filter(
     item =>
       item.activo &&
-      item.dia_del_mes <= hoy.getDate() &&
+      fechaDelRecurrente(item.dia_del_mes, hoy) <= hoy &&
       (item.ultima_generacion === null || item.ultima_generacion < inicioMes)
   );
+
+  if (!pendientes.length) return [];
+  const result = await supabase.rpc('generar_mes', {
+    dia: toDateString(hoy),
+    predeterminada: cuentaPorDefecto,
+  });
+  if (!result.error) return result.data.map(construirTransaccion);
+  // Solo retroceder ante ausencia confirmada de la RPC. Una respuesta perdida
+  // podría corresponder a una operación ya confirmada.
+  if (result.error.code !== 'PGRST202') throw new Error('No se pudieron generar los recurrentes');
 
   for (const plantilla of pendientes) {
     const claim = supabase
@@ -300,9 +312,7 @@ export const generarRecurrentesPendientes = async (
     if (claimError || !reclamada || reclamada.length === 0) continue;
 
     // El dia puede no existir en este mes (31 en febrero): se ajusta al ultimo.
-    const ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
-    const dia = Math.min(plantilla.dia_del_mes, ultimoDia);
-    const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), dia);
+    const fecha = fechaDelRecurrente(plantilla.dia_del_mes, hoy);
 
     const { data, error } = await supabase
       .from('transactions')
@@ -324,23 +334,7 @@ export const generarRecurrentesPendientes = async (
       continue;
     }
 
-    creadas.push({
-      id: data.id,
-      user_id: data.user_id,
-      fecha: parseLocalDate(data.fecha),
-      tipo: data.tipo as 'Ingreso' | 'Gasto',
-      categoria: data.categoria,
-      importe: Number(data.importe),
-      estado_pago: data.estado_pago as 'Pagado' | 'Pendiente',
-      descripcion: data.descripcion ?? '',
-      account_id: data.account_id,
-      transfer_group: data.transfer_group,
-      compra_id: data.compra_id ?? null,
-      cuota_numero: data.cuota_numero ?? null,
-      cuota_total: data.cuota_total ?? null,
-      debt_id: data.debt_id ?? null,
-      recibo_path: data.recibo_path ?? null,
-    });
+    creadas.push(construirTransaccion(data));
   }
 
   return creadas;

@@ -274,12 +274,12 @@
 }
 
 .balance-hero.is-positive {
-  background: linear-gradient(135deg, rgba(63, 185, 80, 0.14), rgba(22, 27, 34, 0.9));
+  background: linear-gradient(135deg, rgba(63, 185, 80, 0.14), var(--bg-secondary));
   border-color: rgba(63, 185, 80, 0.35);
 }
 
 .balance-hero.is-negative {
-  background: linear-gradient(135deg, rgba(248, 81, 73, 0.14), rgba(22, 27, 34, 0.9));
+  background: linear-gradient(135deg, rgba(248, 81, 73, 0.14), var(--bg-secondary));
   border-color: rgba(248, 81, 73, 0.35);
 }
 
@@ -557,7 +557,7 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   outline: none;
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 
 .modal-importe:focus {
@@ -902,7 +902,7 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
-  background: rgba(13, 17, 23, 0.96);
+  background: var(--bg-secondary);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--border-color);
 }

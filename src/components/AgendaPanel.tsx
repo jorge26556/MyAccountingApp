@@ -124,10 +124,10 @@ const AgendaPanel: React.FC<AgendaPanelProps> = ({ agenda, onMarcarPagado, onAbo
                       type="button"
                       className="agenda__pagar"
                       onClick={() => onMarcarPagado(item.id)}
-                      aria-label={`Marcar como pagado: ${item.descripcion || item.categoria}`}
+                      aria-label={`Marcar como ${item.tipo === 'Gasto' ? 'pagado' : 'cobrado'}: ${item.descripcion || item.categoria}`}
                     >
                       <Check size={14} />
-                      {item.tipo === 'Gasto' ? 'Pagado' : 'Cobrado'}
+                      {item.tipo === 'Gasto' ? 'Marcar como pagado' : 'Marcar como cobrado'}
                     </button>
                   )}
                   {/* Una deuda no se "marca": se le registra un abono, que puede
@@ -140,7 +140,7 @@ const AgendaPanel: React.FC<AgendaPanelProps> = ({ agenda, onMarcarPagado, onAbo
                       aria-label={`Registrar abono: ${item.descripcion}`}
                     >
                       <Check size={14} />
-                      {item.tipo === 'Gasto' ? 'Pagar' : 'Abono'}
+                      Registrar abono
                     </button>
                   )}
                 </div>

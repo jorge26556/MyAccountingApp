@@ -197,11 +197,12 @@ export const deleteAccount = async (id: string, reassignTo?: string): Promise<vo
       throw new Error('No se pudieron reasignar los movimientos');
     }
 
-    await supabase
+    const { error: recurringError } = await supabase
       .from('recurring_transactions')
       .update({ account_id: reassignTo })
       .eq('user_id', userId)
       .eq('account_id', id);
+    if (recurringError) throw new Error('Movimientos reasignados. No se eliminó la cuenta porque faltan los recurrentes.');
   }
 
   const { error } = await supabase.from('accounts').delete().eq('id', id).eq('user_id', userId);

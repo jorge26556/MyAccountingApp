@@ -55,7 +55,7 @@ const mapTransaction = (row: Tables<'transactions'>): Transaction => {
   return construirTransaccion(row);
 };
 
-const construirTransaccion = (row: Tables<'transactions'>): Transaction => ({
+export const construirTransaccion = (row: Tables<'transactions'>): Transaction => ({
   id: row.id,
   user_id: row.user_id,
   fecha: parseLocalDate(row.fecha),
@@ -89,19 +89,30 @@ export const fetchTransactions = async (): Promise<Transaction[]> => {
    * sin este segundo criterio proponian un importe u otro segun como cayera la
    * consulta.
    */
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('*')
-    .eq('user_id', userId)
-    .order('fecha', { ascending: false })
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    console.error('Error fetching transactions:', error);
-    throw new Error('No se pudieron cargar las transacciones');
-  }
-
-  return (data ?? []).map(mapTransaction);
+  const rows: Transaction[] = [];
+  const seen = new Set<string>();
+  let expected: number | null = null;
+  do {
+    const { data, count, error } = await supabase
+      .from('transactions')
+      .select('*', { count: 'exact' })
+      .eq('user_id', userId)
+      .order('fecha', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(rows.length, rows.length + 499);
+    expected ??= count;
+    if (error || !data || count === null || count !== expected ||
+        (!data.length && rows.length < count)) {
+      throw new Error('No se pudo cargar el historial completo. Actualiza para reintentar.');
+    }
+    for (const row of data) {
+      if (seen.has(row.id)) throw new Error('El historial cambió. Actualiza para reintentar.');
+      seen.add(row.id);
+      rows.push(mapTransaction(row));
+    }
+  } while (rows.length < expected);
+  return rows;
 };
 
 /**

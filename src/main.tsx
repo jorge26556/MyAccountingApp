@@ -6,9 +6,11 @@ import './index.css';
 import './mobile.css';
 import './settings.css';
 import App from './App.tsx';
+import './navigation.css';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
 import { ToastProvider } from './components/Toast.tsx';
 
+try { document.documentElement.dataset.theme=localStorage.getItem('theme')??'dark' } catch { /* privado */ }
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>

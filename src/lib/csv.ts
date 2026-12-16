@@ -30,8 +30,10 @@ const COLUMNS = [
 export const BOM = '\uFEFF';
 
 /** Envuelve en comillas solo si hace falta, y escapa las comillas internas. */
-const escapeCell = (value: string): string =>
-  /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+export const escapeCell = (raw: string): string => {
+  const value = /^\s*[=+@-]|^[\t\r\n]/.test(raw) ? "'" + raw : raw;
+  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+};
 
 export const toCsv = (transactions: Transaction[], accounts: Account[] = []): string => {
   const header = COLUMNS.join(',');
@@ -162,7 +164,7 @@ export const parseCsv = (contenido: string, accounts: Account[] = []): CsvParseR
     }
 
     const fecha = parseLocalDate(fechaRaw);
-    if (Number.isNaN(fecha.getTime())) {
+    if (Number.isNaN(fecha.getTime()) || toDateString(fecha) !== fechaRaw) {
       errors.push(`Fila ${numeroFila}: fecha "${fechaRaw}" no es valida`);
       return;
     }
@@ -187,7 +189,7 @@ export const parseCsv = (contenido: string, accounts: Account[] = []): CsvParseR
       : importeRaw;
     const importe = Number(normalizado);
 
-    if (!Number.isFinite(importe) || importe < 0) {
+    if (!importeRaw || !Number.isFinite(importe) || importe < 0) {
       errors.push(`Fila ${numeroFila}: importe "${importeRaw}" no es un numero valido >= 0`);
       return;
     }

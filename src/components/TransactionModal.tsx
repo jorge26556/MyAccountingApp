@@ -1,3 +1,4 @@
+import {Receipt,Converter} from './Tools';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -545,7 +546,7 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               id="tx-descripcion"
               type="text"
               list="tx-descripciones"
-              placeholder={esCuotas ? 'Ej: Nevera' : 'Ej: Almuerzo, gasolina...'}
+              placeholder={esCuotas ? 'Ej: Nevera' : 'Ej: Almuerzo /comida #compartido'}
               value={formData.descripcion}
               onChange={event => alCambiarDescripcion(event.target.value)}
               style={inputStyle}
@@ -724,6 +725,9 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               El número de cuotas debe estar entre {MIN_CUOTAS} y {MAX_CUOTAS}.
             </p>
           )}
+
+          <Receipt apply={value => set('importe', value)} />
+          <Converter apply={value => set('importe', value)} />
 
           <div style={{ height: '1px', backgroundColor: 'var(--border-color)' }} />
 

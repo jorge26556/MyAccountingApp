@@ -1,0 +1,231 @@
+:root {
+  --font-family: Inter, system-ui, sans-serif;
+  --accent-gradient: linear-gradient(110deg, #185cb8, #0c766e);
+  --text-muted: #99a8bc;
+  --text-secondary: #b3bfce;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-primary: #f3f6fa;
+  --bg-secondary: #fff;
+  --bg-tertiary: #e7eef6;
+  --bg-elevated: #f7f9fc;
+  --text-primary: #152337;
+  --text-secondary: #455970;
+  --text-muted: #51667c;
+  --accent-primary: #1159ae;
+  --accent-color: #1159ae;
+  --accent-secondary: #a5400e;
+  --success: #087248;
+  --danger: #b62235;
+  --warning: #885700;
+  --info: #175aad;
+  --border-color: #cedae5;
+  --border-muted: #a5b5c4;
+  --shadow-sm: 0 4px 18px #163c6210;
+  --shadow-md: 0 12px 30px #163c621a;
+}
+html:root {
+  background: var(--bg-primary);
+}
+:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+.planLink,
+.planLink a,
+.planHead,
+.plan nav,
+.plan button,
+.planLink button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.planHead,
+.planLink {
+  justify-content: space-between;
+}
+.planLink {
+  margin: 12px 0;
+}
+.planLink a,
+.plan a {
+  color: var(--accent-primary);
+  font-weight: 650;
+  text-decoration: none;
+  min-height: 44px;
+}
+.planLink span {
+  font-size: 12px;
+  color: var(--warning);
+}
+.plan,
+.planGrid,
+.tool,
+.tool fieldset,
+.bars {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.plan {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.planGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+.plan h2 {
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.045em;
+}
+.plan small {
+  letter-spacing: 0.15em;
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+.plan article {
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  border-radius: 18px;
+  padding: clamp(16px, 3vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.planGrid article:first-child {
+  border-top: 3px solid var(--success);
+}
+.plan strong {
+  font-size: clamp(21px, 3vw, 30px);
+  letter-spacing: -0.04em;
+}
+.plan p,
+.tool p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 6px 0;
+}
+.plan button,
+.planLink button,
+.tool button,
+.plan select,
+.plan input,
+.tool input,
+.tool select {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 13px;
+  min-height: 44px;
+  border-radius: 12px;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.plan button,
+.planLink button,
+.tool button,
+.tool summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tool fieldset {
+  border: none;
+}
+.plan label,
+.tool label {
+  display: block;
+  font-size: 14px;
+}
+.plan input,
+.plan select,
+.tool input,
+.tool select {
+  display: block;
+  font-size: 16px;
+  margin-top: 5px;
+}
+.tool input[type='checkbox'] {
+  display: inline;
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.tool {
+  margin: 10px 0;
+}
+.tool summary {
+  padding: 10px 0;
+  color: var(--accent-primary);
+}
+.plan button[aria-pressed='true'],
+.tool button {
+  background: var(--accent-gradient);
+  color: white;
+}
+.bars {
+  margin: 24px 0;
+}
+.bars > div {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+.bars > div > div,
+.bars i {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+}
+.bars i {
+  display: block;
+  background: var(--success);
+}
+@media (max-width: 540px) {
+  .planLink a {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .plan nav {
+    gap: 6px;
+  }
+  .plan nav button {
+    padding: 9px;
+  }
+  .bars > div {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .planGrid article {
+    padding: 14px;
+  }
+  .plan p {
+    margin: 3px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.tool,
+.tool fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tool label,
+.tool input[type='file'] {
+  min-width: 0;
+  width: 100%;
+}
